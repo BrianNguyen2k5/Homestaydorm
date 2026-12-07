@@ -30,7 +30,13 @@ npm --prefix frontend ci
 docker compose up -d --wait postgres
 ```
 
-PostgreSQL lắng nghe ở cổng `5433`. Khi tạo volume lần đầu, container chạy [schema](database/migration/001_schema.sql) rồi nạp [dữ liệu demo](database/migration/002_data_seeding.sql). Nếu dùng PostgreSQL có sẵn hoặc volume cũ chưa có bảng, chạy hai tệp theo thứ tự trên một cơ sở dữ liệu dành riêng cho demo. Tệp seed xóa dữ liệu nghiệp vụ hiện có trước khi nạp lại.
+PostgreSQL lắng nghe ở cổng `5433`. Khi tạo volume lần đầu, container chạy các tệp trong [database/migration](database/migration/) theo số thứ tự. Tệp `002_data_seeding.sql` nạp dữ liệu demo và xóa dữ liệu nghiệp vụ hiện có trước khi nạp lại.
+
+Nếu volume đã có dữ liệu từ bản trước, chạy riêng bản cập nhật phiếu cọc sau khi PostgreSQL khởi động.
+
+```bash
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U homestay -d homestay_dorm -f /docker-entrypoint-initdb.d/003_deposit_rejection_reason.sql
+```
 
 ### 3. Cấu hình API và lưu trữ
 

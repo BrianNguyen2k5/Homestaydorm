@@ -1,0 +1,2 @@
+ALTER TABLE "PhieuDatCoc"
+  ADD COLUMN IF NOT EXISTS "LyDoTuChoi" TEXT;
