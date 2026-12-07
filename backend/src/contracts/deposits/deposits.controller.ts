@@ -6,12 +6,17 @@ import {
   Patch,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { DepositsService } from './deposits.service';
 import { DepositPaymentsService } from './deposit-payments.service';
 import { DepositRefundsService } from './deposit-refunds.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('sale')
 export class DepositsController {
   constructor(
     private readonly deposits: DepositsService,
@@ -19,6 +24,7 @@ export class DepositsController {
     private readonly refunds: DepositRefundsService,
   ) {}
 
+  @StaffRoles('sale', 'accounting', 'management')
   @Get('deposits')
   getDeposits() {
     return this.deposits.getDeposits();
@@ -39,11 +45,13 @@ export class DepositsController {
     return this.deposits.cancelDeposit(maPhieuDC, body);
   }
 
+  @StaffRoles('staff')
   @Post('deposits/cron-cleanup')
   cleanupExpiredDeposits() {
     return this.deposits.cleanupExpiredDeposits();
   }
 
+  @StaffRoles('accounting')
   @Post('deposits/:maPhieuDC/amount')
   processDepositAmount(
     @Param('maPhieuDC') maPhieuDC: string,
@@ -62,6 +70,7 @@ export class DepositsController {
     return this.payments.updateDepositBill(maPhieuDC, body.anhBill);
   }
 
+  @StaffRoles('management')
   @Post('deposits/:maPhieuDC/approve')
   approveDepositBanking(
     @Param('maPhieuDC') maPhieuDC: string,
@@ -70,6 +79,7 @@ export class DepositsController {
     return this.payments.approveDepositBanking(maPhieuDC, body);
   }
 
+  @StaffRoles('management')
   @Post('deposits/:maPhieuDC/reject')
   rejectDepositBanking(
     @Param('maPhieuDC') maPhieuDC: string,
@@ -78,11 +88,13 @@ export class DepositsController {
     return this.payments.rejectDepositBanking(maPhieuDC, body);
   }
 
+  @StaffRoles('accounting')
   @Post('deposits/:maPhieuDC/refund')
   createRefundReport(@Param('maPhieuDC') maPhieuDC: string, @Body() body: any) {
     return this.refunds.createRefundReport(maPhieuDC, body);
   }
 
+  @StaffRoles('accounting')
   @Get('refund-reports')
   getRefundReports() {
     return this.refunds.getRefundReports();

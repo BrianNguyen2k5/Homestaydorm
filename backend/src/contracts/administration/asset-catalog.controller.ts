@@ -5,13 +5,19 @@ import {
   Get,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { AssetCatalogService } from './asset-catalog.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('staff')
 export class AssetCatalogController {
   constructor(private readonly assets: AssetCatalogService) {}
 
+  @StaffRoles('management', 'staff')
   @Get('admin/assets')
   getAdminAssets() {
     return this.assets.getAdminAssets();

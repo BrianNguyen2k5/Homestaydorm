@@ -15,6 +15,7 @@ import {
   getStoredSession,
   roleTitle,
   roleToContractRole,
+  SESSION_EXPIRED_EVENT,
 } from "@/features/auth/auth-storage";
 import type { AuthUser } from "@/features/auth/types";
 import { WorkspaceRecordsProvider } from "../state/WorkspaceRecordsProvider";
@@ -66,6 +67,13 @@ export function WorkspaceSession({ children }: { children: ReactNode }) {
       router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
   }, [pathname, router, user]);
+
+  useEffect(() => {
+    const expireSession = () => setUser(null);
+    window.addEventListener(SESSION_EXPIRED_EVENT, expireSession);
+    return () =>
+      window.removeEventListener(SESSION_EXPIRED_EVENT, expireSession);
+  }, []);
 
   function onLogout() {
     clearSession();

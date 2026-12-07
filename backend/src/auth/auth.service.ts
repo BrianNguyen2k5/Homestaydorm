@@ -1,20 +1,15 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  createHmac,
-  randomBytes,
-  scrypt as scryptCallback,
-  timingSafeEqual,
-} from 'crypto';
-import { promisify } from 'util';
+import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
 import { DatabaseService } from '../database/database.service';
 
-const scryptAsync = promisify(scryptCallback);
+import { hashPassword, verifyPassword } from './passwords';
 
 export type UserRole =
   | 'sale'
@@ -67,14 +62,10 @@ const ROLE_DASHBOARD_PATHS: Record<UserRole, string> = {
   customer: '/contracts',
 };
 
-const ROLE_INSERT_SQL: Partial<Record<UserRole, string>> = {
-  sale: 'INSERT INTO "NhanVienSale" ("MaNV") VALUES ($1)',
-  accounting: 'INSERT INTO "NhanVienKeToan" ("MaNV") VALUES ($1)',
-  management: 'INSERT INTO "NhanVienQuanLy" ("MaNV") VALUES ($1)',
-};
-
 @Injectable()
 export class AuthService {
+  private readonly fallbackTokenSecret = randomBytes(32).toString('hex');
+
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly configService: ConfigService,
@@ -85,9 +76,12 @@ export class AuthService {
     const email = this.normalizeEmail(request.email);
     const password = this.requirePassword(request.password);
     const role = this.normalizeRole(request.role);
-    const passwordHash = await this.hashPassword(password);
-    const userId = this.createId(role === 'customer' ? 'KHND' : 'NV');
-    const customerId = role === 'customer' ? this.createId('KH') : null;
+    if (role !== 'customer') {
+      throw new ForbiddenException('Tài khoản nhân sự do quản trị viên cấp.');
+    }
+    const passwordHash = await hashPassword(password);
+    const userId = this.createId('KHND');
+    const customerId = this.createId('KH');
 
     try {
       const user = await this.databaseService.transaction(async (client) => {
@@ -127,38 +121,34 @@ export class AuthService {
             this.optionalText(request.cccd),
             this.optionalText(request.gender),
             this.optionalText(request.birthDate),
-            this.mapAuthRoleToDbRole(role),
+            'Khách hàng',
           ],
         );
 
-        await this.createRoleRecord(client, role, userId);
-
-        if (customerId) {
-          await client.query(
-            `
-              INSERT INTO "KhachHang" (
-                "MaKH",
-                "HoTen",
-                "Email",
-                "SoDienThoai",
-                "CCCD",
-                "GioiTinh",
-                "NgaySinh",
-                "TrangThai"
-              )
-              VALUES ($1, $2, $3, $4, $5, $6, $7, 'Hoạt động')
-            `,
-            [
-              customerId,
-              fullName,
-              email,
-              this.optionalText(request.phone),
-              this.optionalText(request.cccd),
-              this.optionalText(request.gender),
-              this.optionalText(request.birthDate),
-            ],
-          );
-        }
+        await client.query(
+          `
+            INSERT INTO "KhachHang" (
+              "MaKH",
+              "HoTen",
+              "Email",
+              "SoDienThoai",
+              "CCCD",
+              "GioiTinh",
+              "NgaySinh",
+              "TrangThai"
+            )
+            VALUES ($1, $2, $3, $4, $5, $6, $7, 'Hoạt động')
+          `,
+          [
+            customerId,
+            fullName,
+            email,
+            this.optionalText(request.phone),
+            this.optionalText(request.cccd),
+            this.optionalText(request.gender),
+            this.optionalText(request.birthDate),
+          ],
+        );
 
         return result.rows[0];
       });
@@ -201,23 +191,7 @@ export class AuthService {
       }
     }
 
-    let isValid = false;
-    if (user) {
-      isValid = await this.verifyPassword(password, user.passwordHash);
-      if (!isValid) {
-        // Fallback password for demo accounts
-        const isDemoEmail =
-          user.email.endsWith('@homestay.com') ||
-          user.email.endsWith('@homestay.local') ||
-          user.email === 'ketoan@homestay.com' ||
-          user.email === 'quanly@homestay.com';
-        if (isDemoEmail && (password === '123' || password === '123456')) {
-          isValid = true;
-        }
-      }
-    }
-
-    if (!user || !isValid) {
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng.');
     }
 
@@ -232,8 +206,8 @@ export class AuthService {
     const payload = this.verifyAuthorizationHeader(authorization);
     const user = await this.findUserById(payload.sub);
 
-    if (!user) {
-      throw new UnauthorizedException('Không tìm thấy tài khoản.');
+    if (!user || user.status !== 'Hoạt động') {
+      throw new UnauthorizedException('Tài khoản không còn hoạt động.');
     }
 
     return {
@@ -289,14 +263,6 @@ export class AuthService {
     return result.rows[0] ?? null;
   }
 
-  private async createRoleRecord(client: any, role: UserRole, userId: string) {
-    const insertSql = ROLE_INSERT_SQL[role];
-
-    if (insertSql) {
-      await client.query(insertSql, [userId]);
-    }
-  }
-
   private mapDbRoleToAuthRole(dbRole: string): UserRole {
     if (!dbRole) return 'customer';
     const role = dbRole.trim().toLowerCase();
@@ -306,14 +272,6 @@ export class AuthService {
     if (role === 'quản trị' || role === 'staff' || role === 'admin')
       return 'staff';
     return 'customer';
-  }
-
-  private mapAuthRoleToDbRole(role: UserRole): string {
-    if (role === 'sale') return 'Nhân viên Sale';
-    if (role === 'accounting') return 'Kế toán';
-    if (role === 'management') return 'Quản lý';
-    if (role === 'staff') return 'Quản trị';
-    return 'Khách hàng';
   }
 
   private buildAuthResponse(user: UserRow) {
@@ -347,35 +305,6 @@ export class AuthService {
     };
   }
 
-  private async hashPassword(password: string) {
-    // Tạm thời trả về mật khẩu thô (không mã hóa) để hỗ trợ dữ liệu mẫu (Seed Data)
-    return password;
-  }
-
-  private async verifyPassword(password: string, storedHash: string) {
-    // Hỗ trợ cả mật khẩu thô (plain text) và mật khẩu đã mã hóa trước đó
-    if (!storedHash.includes('$')) {
-      return password === storedHash;
-    }
-
-    const [scheme, salt, key] = storedHash.split('$');
-
-    if (scheme !== 'scrypt' || !salt || !key) {
-      return false;
-    }
-
-    const expected = Buffer.from(key, 'hex');
-    const actual = (await scryptAsync(
-      password,
-      salt,
-      expected.length,
-    )) as Buffer;
-
-    return (
-      expected.length === actual.length && timingSafeEqual(expected, actual)
-    );
-  }
-
   private signToken(payload: TokenPayload) {
     const encodedPayload = Buffer.from(JSON.stringify(payload)).toString(
       'base64url',
@@ -390,9 +319,9 @@ export class AuthService {
     }
 
     const token = authorization.slice('Bearer '.length).trim();
-    const [encodedPayload, signature] = token.split('.');
+    const [encodedPayload, signature, ...extra] = token.split('.');
 
-    if (!encodedPayload || !signature) {
+    if (!encodedPayload || !signature || extra.length) {
       throw new UnauthorizedException('Token không hợp lệ.');
     }
 
@@ -407,11 +336,23 @@ export class AuthService {
       throw new UnauthorizedException('Token không hợp lệ.');
     }
 
-    const payload = JSON.parse(
-      Buffer.from(encodedPayload, 'base64url').toString('utf8'),
-    ) as TokenPayload;
+    let payload: TokenPayload;
+    try {
+      payload = JSON.parse(
+        Buffer.from(encodedPayload, 'base64url').toString('utf8'),
+      );
+    } catch {
+      throw new UnauthorizedException('Token không hợp lệ.');
+    }
+    if (
+      !payload ||
+      typeof payload.sub !== 'string' ||
+      !Number.isFinite(payload.exp)
+    ) {
+      throw new UnauthorizedException('Token không hợp lệ.');
+    }
 
-    if (payload.exp < Math.floor(Date.now() / 1000)) {
+    if (payload.exp <= Math.floor(Date.now() / 1000)) {
       throw new UnauthorizedException('Phiên đăng nhập đã hết hạn.');
     }
 
@@ -425,10 +366,12 @@ export class AuthService {
   }
 
   private getTokenSecret() {
-    return (
-      this.configService.get<string>('AUTH_TOKEN_SECRET') ??
-      'homestay-dorm-local-dev-secret'
-    );
+    const secret = this.configService.get<string>('AUTH_TOKEN_SECRET')?.trim();
+    return secret &&
+      secret !== 'change-this-secret-for-local-dev' &&
+      secret !== 'homestay-dorm-local-dev-secret'
+      ? secret
+      : this.fallbackTokenSecret;
   }
 
   private normalizeEmail(value?: string) {

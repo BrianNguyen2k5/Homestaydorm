@@ -1,14 +1,10 @@
+import { hashPassword } from '../../auth/passwords';
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { DatabaseService } from '../../database/database.service';
 
 @Injectable()
 export class UsersService {
   constructor(private readonly databaseService: DatabaseService) {}
-
-  private async hashPassword(password: string) {
-    // Tạm thời trả về mật khẩu thô (không mã hóa) để hỗ trợ dữ liệu mẫu (Seed Data)
-    return password;
-  }
 
   private normalizeRole(value?: string): string {
     if (!value) return 'customer';
@@ -67,7 +63,7 @@ export class UsersService {
       }
     }
 
-    const pwd = String(body.mat_khau || '123456').trim();
+    const pwd = String(body.mat_khau ?? '').trim();
     if (pwd.length < 6) {
       throw new BadRequestException('Mật khẩu phải có ít nhất 6 ký tự.');
     }
@@ -85,7 +81,7 @@ export class UsersService {
         'NguoiDung',
         'MaND',
       ));
-    const passwordHash = await this.hashPassword(pwd);
+    const passwordHash = await hashPassword(pwd);
 
     await this.databaseService.transaction(async (client) => {
       const existing = await client.query(
@@ -196,7 +192,7 @@ export class UsersService {
     );
 
     if (body.mat_khau && String(body.mat_khau).trim().length > 0) {
-      const passwordHash = await this.hashPassword(String(body.mat_khau).trim());
+      const passwordHash = await hashPassword(String(body.mat_khau).trim());
       await this.databaseService.query(
         `UPDATE "NguoiDung" SET "MatKhau" = $1 WHERE "MaND" = $2`,
         [passwordHash, maNd],

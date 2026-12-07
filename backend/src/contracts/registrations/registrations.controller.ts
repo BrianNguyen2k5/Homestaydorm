@@ -5,10 +5,15 @@ import {
   Param,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 import { RegistrationsService } from './registrations.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('sale')
 export class RegistrationsController {
   constructor(private readonly registrations: RegistrationsService) {}
 

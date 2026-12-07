@@ -6,11 +6,16 @@ import {
   Param,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { LeaseQueriesService } from './lease-queries.service';
 import { LeasesService } from './leases.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('sale', 'accounting', 'management')
 export class LeasesController {
   constructor(
     private readonly leaseQueries: LeaseQueriesService,
@@ -22,6 +27,7 @@ export class LeasesController {
     return this.leaseQueries.findAll();
   }
 
+  @StaffRoles('sale')
   @Get('lookup/customer')
   lookupCustomer(@Query('identity') identity: string): Promise<unknown> {
     return this.leaseQueries.lookupCustomer(identity);
@@ -38,6 +44,7 @@ export class LeasesController {
     return contract;
   }
 
+  @StaffRoles('sale')
   @Post()
   create(@Body() body: unknown): Promise<unknown> {
     return this.leases.createContract(body);

@@ -119,7 +119,7 @@ export default function UserForm({
               className="w-full border border-neutral-300 rounded p-2 text-sm focus:outline-none focus:border-neutral-900"
               placeholder={
                 formMode === "create"
-                  ? "Mặc định: 123456"
+                  ? "Nhập mật khẩu khởi tạo"
                   : "Nhập mật khẩu mới..."
               }
               value={formData.mat_khau || ""}
@@ -312,9 +312,7 @@ export default function UserForm({
             // --- Kiểm tra mật khẩu khi tạo mới ---
             if (formMode === "create") {
               const pwd = String(formData.mat_khau || "").trim();
-              if (pwd.length === 0) {
-                // Dùng mặc định 123456 nếu để trống → hợp lệ
-              } else if (pwd.length < 6) {
+              if (pwd.length < 6) {
                 alert("Mật khẩu phải có ít nhất 6 ký tự.");
                 return;
               } else if (!/[a-zA-Z]/.test(pwd) || !/[0-9]/.test(pwd)) {

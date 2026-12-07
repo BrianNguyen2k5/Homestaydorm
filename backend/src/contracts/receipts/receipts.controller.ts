@@ -5,10 +5,15 @@ import {
   Get,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { ReceiptsService } from './receipts.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('accounting')
 export class ReceiptsController {
   constructor(private readonly receipts: ReceiptsService) {}
 

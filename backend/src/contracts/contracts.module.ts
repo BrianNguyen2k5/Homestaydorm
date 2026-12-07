@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module';
+import { StaffGuard } from '../auth/staff.guard';
 import { SupabaseModule } from '../supabase/supabase.module';
 import { RegistrationsService } from './registrations/registrations.service';
 import { ViewingSchedulesService } from './viewing-schedules/viewing-schedules.service';
@@ -30,7 +32,7 @@ import { CatalogController } from './administration/catalog.controller';
 import { LeasesController } from './leases/leases.controller';
 
 @Module({
-  imports: [SupabaseModule],
+  imports: [AuthModule, SupabaseModule],
   controllers: [
     RegistrationsController,
     ViewingSchedulesController,
@@ -47,6 +49,7 @@ import { LeasesController } from './leases/leases.controller';
     LeasesController,
   ],
   providers: [
+    StaffGuard,
     RegistrationsService,
     ViewingSchedulesService,
     DepositsService,

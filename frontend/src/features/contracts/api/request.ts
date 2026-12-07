@@ -1,8 +1,28 @@
+import {
+  clearSession,
+  getStoredSession,
+  SESSION_EXPIRED_EVENT,
+} from "@/features/auth/auth-storage";
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3001";
 
 export async function requestContracts(path: string, init?: RequestInit) {
-  const response = await fetch(`${API_BASE_URL}/contracts${path}`, init);
+  const token = getStoredSession()?.accessToken;
+  const headers = new Headers(init?.headers);
+  if (token) headers.set("Authorization", `Bearer ${token}`);
+  const response = await fetch(`${API_BASE_URL}/contracts${path}`, {
+    ...init,
+    headers,
+  });
+  if (
+    response.status === 401 &&
+    token &&
+    getStoredSession()?.accessToken === token
+  ) {
+    clearSession();
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
   if (!response.ok) throw new Error(await extractError(response));
   return response.json();
 }

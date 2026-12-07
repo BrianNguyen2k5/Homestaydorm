@@ -4,10 +4,15 @@ import {
   Delete,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { RoomCatalogService } from './room-catalog.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('staff')
 export class RoomCatalogController {
   constructor(private readonly rooms: RoomCatalogService) {}
 

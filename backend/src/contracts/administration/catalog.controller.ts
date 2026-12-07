@@ -5,10 +5,15 @@ import {
   Get,
   Param,
   Post,
+  UseGuards,
 } from '@nestjs/common';
 import { CatalogService } from './catalog.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('staff')
 export class CatalogController {
   constructor(private readonly catalog: CatalogService) {}
 

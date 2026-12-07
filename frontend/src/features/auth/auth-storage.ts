@@ -2,6 +2,7 @@ import type { AuthRole, AuthSession } from "./types";
 import type { Role } from "../contracts/types";
 
 const STORAGE_KEY = "homestay_dorm_auth";
+export const SESSION_EXPIRED_EVENT = "homestay:session-expired";
 
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;

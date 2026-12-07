@@ -6,11 +6,16 @@ import {
   Query,
   UseInterceptors,
   UploadedFile,
+  UseGuards,
 } from '@nestjs/common';
 import { SupabaseService } from '../../supabase/supabase.service';
+import { StaffGuard } from '../../auth/staff.guard';
+import { StaffRoles } from '../../auth/staff-roles.decorator';
 import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('contracts')
+@UseGuards(StaffGuard)
+@StaffRoles('sale', 'accounting')
 export class PaymentEvidenceController {
   constructor(private readonly supabase: SupabaseService) {}
 
@@ -41,6 +46,7 @@ export class PaymentEvidenceController {
     }
   }
 
+  @StaffRoles('staff')
   @Get('buckets')
   async listBuckets() {
     const { data, error } = await this.supabase.client.storage.listBuckets();
