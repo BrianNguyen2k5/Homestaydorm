@@ -1,0 +1,197 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" modified="2026-07-15T12:00:00.000Z" agent="5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/21.6.8 Chrome/114.0.5735.289 Electron/25.6.0 Safari/537.36" version="21.6.8" type="device">
+  <diagram id="Class-Diagram-3-Layer" name="Sơ đồ lớp 3 lớp">
+    <mxGraphModel dx="1422" dy="798" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="1300" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c_view1" value="MHLapLichXemPhong" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="50" width="320" height="274" as="geometry" />
+        </mxCell>
+        <mxCell id="c_view1_attrs" value="- txtMaPhieuDK : TextBox&#10;- lblHoTen : Label&#10;- lblSoDienThoai : Label&#10;- dtpNgayHenXem : DateTimePicker&#10;- txtSearchPhong : TextBox&#10;- chklstPhongGiuong : CheckedListBox&#10;- txtGhiChu : TextBox&#10;- btnTraCuuPhong : Button&#10;- btnXacNhan : Button&#10;- btnHuy : Button" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_view1">
+          <mxGeometry x="0" y="26" width="320" height="168" as="geometry" />
+        </mxCell>
+        <mxCell id="c_view1_div" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;html=1;strokeColor=#000000;" vertex="1" parent="c_view1">
+          <mxGeometry x="0" y="194" width="320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_view1_methods" value="+ HienThiThongTinPDK(pdk: PhieuDangKy) : void&#10;+ NhapMaPhieuDK(ma_pdk: String) : void&#10;+ NhapNgayGioHenXem(datetime: DateTime) : void&#10;+ btnXacNhan_Click() : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_view1">
+          <mxGeometry x="0" y="202" width="320" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service1" value="LichXemPhong" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="680" width="280" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service1_attrs" value="- MaLXP : String&#10;- NgayHenXem : DateTime&#10;- TrangThai : String&#10;- MaPhieuDK : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_service1">
+          <mxGeometry x="0" y="26" width="280" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service1_div" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;html=1;strokeColor=#000000;" vertex="1" parent="c_service1">
+          <mxGeometry x="0" y="98" width="280" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service1_methods" value="+ ThemLichXemPhong(lxp: LichXemPhong) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_service1">
+          <mxGeometry x="0" y="106" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service2" value="PhieuDangKy" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="570" y="680" width="280" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service2_attrs" value="- MaPhieuDK : String&#10;- NgayLap : DateTime&#10;- TrangThai : String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_service2">
+          <mxGeometry x="0" y="26" width="280" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service2_div" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;html=1;strokeColor=#000000;" vertex="1" parent="c_service2">
+          <mxGeometry x="0" y="82" width="280" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_service2_methods" value="+ LayChiTietPDK(ma_pdk: String) : PhieuDangKy&#10;+ CapNhatTrangThaiPDK(ma_pdk: String, tt: String) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_service2">
+          <mxGeometry x="0" y="90" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db1" value="LichXemPhongDB" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1040" width="280" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db1_attrs" value="&amp;nbsp;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_db1">
+          <mxGeometry x="0" y="26" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db1_div" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;html=1;strokeColor=#000000;" vertex="1" parent="c_db1">
+          <mxGeometry x="0" y="50" width="280" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db1_methods" value="+ LuuLichXemPhong(lxp: LichXemPhong) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_db1">
+          <mxGeometry x="0" y="58" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db2" value="PhieuDangKyDB" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="570" y="1040" width="280" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db2_attrs" value="&amp;nbsp;" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_db2">
+          <mxGeometry x="0" y="26" width="280" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db2_div" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;html=1;strokeColor=#000000;" vertex="1" parent="c_db2">
+          <mxGeometry x="0" y="50" width="280" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_db2_methods" value="+ DocChiTietPDK(ma_pdk: String) : PhieuDangKy&#10;+ SuaTrangThaiPDK(ma_pdk: String, tt: String) : void" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[];portConstraint=eastwest;whiteSpace=wrap;html=1;fontFamily=Times New Roman;fontSize=11;fontColor=#000000;" vertex="1" parent="c_db2">
+          <mxGeometry x="0" y="58" width="280" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="conn1" value="" style="endArrow=diamond;endFill=0;endSize=12;startArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1" source="c_service1" target="c_view1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn2" value="" style="endArrow=diamond;endFill=0;endSize=12;startArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1" source="c_service2" target="c_view1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn3_db" value="" style="endArrow=diamond;endFill=0;endSize=12;startArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1" source="c_db1" target="c_service1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="conn4_db" value="" style="endArrow=diamond;endFill=0;endSize=12;startArrow=none;html=1;rounded=0;edgeStyle=orthogonalEdgeStyle;strokeColor=#000000;strokeWidth=1.2;" edge="1" parent="1" source="c_db2" target="c_service2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="Sequence-Diagram" name="Sơ đồ tuần tự">
+    <mxGraphModel dx="1422" dy="798" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2500" pageHeight="1350" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="ll_actor" value="NV Sale" style="shape=umlLifeline;participant=umlActor;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;verticalLabelPosition=top;verticalAlign=bottom;" vertex="1" parent="1">
+          <mxGeometry x="100" y="120" width="40" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_view" value=": MHLapLichXemPhong" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="120" width="160" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_thongbao" value=": MHThongBao" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="120" width="160" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_service_pdk" value=": PhieuDangKy" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="820" y="120" width="120" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_service_lxp" value=": LichXemPhong" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="120" width="120" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_db_pdk" value=": PhieuDangKyDB" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1340" y="120" width="120" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_db_lxp" value=": LichXemPhongDB" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#ffffff;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1600" y="120" width="120" height="1150" as="geometry" />
+        </mxCell>
+        <mxCell id="v_act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_view">
+          <mxGeometry x="75" y="100" width="10" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="v_act2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_view">
+          <mxGeometry x="75" y="175" width="10" height="245" as="geometry" />
+        </mxCell>
+        <mxCell id="v_act3" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_view">
+          <mxGeometry x="75" y="475" width="10" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="v_act4" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_view">
+          <mxGeometry x="75" y="550" width="10" height="395" as="geometry" />
+        </mxCell>
+        <mxCell id="spdk_act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_service_pdk">
+          <mxGeometry x="55" y="250" width="10" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="dpdk_act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_db_pdk">
+          <mxGeometry x="55" y="325" width="10" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="slxp_act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_service_lxp">
+          <mxGeometry x="55" y="625" width="10" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="dlxp_act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_db_lxp">
+          <mxGeometry x="55" y="700" width="10" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="spdk_act2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_service_pdk">
+          <mxGeometry x="55" y="775" width="10" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="dpdk_act2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_db_pdk">
+          <mxGeometry x="55" y="850" width="10" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="tb_act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;fillColor=#ffffff;strokeColor=#000000;" vertex="1" parent="ll_thongbao">
+          <mxGeometry x="75" y="925" width="10" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="f1" value="alt [Mã phiếu hợp lệ]" style="shape=umlFrame;whiteSpace=wrap;html=1;pointerEvents=0;recursiveResize=0;container=1;collapsible=0;width=160;height=30;fillColor=none;strokeColor=#000000;fontFamily=Times New Roman;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="240" y="335" width="1220" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_div_0" value="" style="line;strokeWidth=1;dashed=1;labelBackgroundColor=none;noLabel=1;html=1;strokeColor=#000000;" vertex="1" parent="f1">
+          <mxGeometry x="0" y="110" width="1220" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="f1_guard_0" value="[else]" style="text;html=1;align=left;verticalAlign=middle;resizable=0;points=[];labelBackgroundColor=none;fontFamily=Times New Roman;fontStyle=1;fontSize=10;fontColor=#000000;" vertex="1" parent="f1">
+          <mxGeometry x="20" y="120" width="120" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="1: HienThi()" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.0870;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0870;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_actor" target="ll_view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="2: NhapMaPhieuDK(ma_pdk)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.1522;exitDx=0;exitDy=0;entryX=0.5;entryY=0.1522;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_actor" target="ll_view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="3: LayChiTietPDK(ma_pdk)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.2174;exitDx=0;exitDy=0;entryX=0.5;entryY=0.2174;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_view" target="ll_service_pdk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="4: DocChiTietPDK(ma_pdk)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.2826;exitDx=0;exitDy=0;entryX=0.5;entryY=0.2826;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_service_pdk" target="ll_db_pdk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="5: HienThiThongTinPDK()" style="edgeStyle=orthogonalEdgeStyle;html=1;align=left;spacingLeft=5;endArrow=block;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;" edge="1" parent="1" source="v_act2" target="v_act2">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="385" y="520" as="sourcePoint" />
+            <mxPoint x="385" y="540" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="425" y="520" />
+              <mxPoint x="425" y="540" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6: NhapNgayGioHenXem(datetime)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.4130;exitDx=0;exitDy=0;entryX=0.5;entryY=0.4130;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_actor" target="ll_view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="7: btnXacNhan_Click()" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.4783;exitDx=0;exitDy=0;entryX=0.5;entryY=0.4783;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_actor" target="ll_view">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="8: ThemLichXemPhong(lxp)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.5435;exitDx=0;exitDy=0;entryX=0.5;entryY=0.5435;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_view" target="ll_service_lxp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="9: LuuLichXemPhong(lxp)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.6087;exitDx=0;exitDy=0;entryX=0.5;entryY=0.6087;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_service_lxp" target="ll_db_lxp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="10: CapNhatTrangThaiPDK(ma_pdk, &quot;Đang xử lý&quot;)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.6739;exitDx=0;exitDy=0;entryX=0.5;entryY=0.6739;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_view" target="ll_service_pdk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m11" value="11: SuaTrangThaiPDK(ma_pdk, &quot;Đang xử lý&quot;)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.7391;exitDx=0;exitDy=0;entryX=0.5;entryY=0.7391;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_service_pdk" target="ll_db_pdk">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m12" value="12: HienThiThongBao(&quot;Lập lịch thành công!&quot;)" style="edgeStyle=none;endArrow=block;html=1;rounded=0;strokeColor=#000000;fontColor=#000000;fontFamily=Times New Roman;exitX=0.5;exitY=0.8043;exitDx=0;exitDy=0;entryX=0.5;entryY=0.8043;entryDx=0;entryDy=0;verticalAlign=bottom;spacingBottom=4;" edge="1" parent="1" source="ll_view" target="ll_thongbao">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

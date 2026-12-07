@@ -1,0 +1,108 @@
+LUỒNG NGHIỆP VỤ HỆ THỐNG HOMESTAY DORM
+I. CÁC ĐỐI TƯỢNG CSDL CÓ TRẠNG THÁI VÀ DANH SÁCH TRẠNG THÁI (Phần này còn thiếu)
+1. Phòng / Giường: Trống (mặc định) → Đang xử lý (tránh có ai đặt lại dẫn đến trùng) → Đã đặt (đã cọc thành công) → Có người ở (đang lưu trú) → Bảo trì (nếu sửa chữa).
+2. Phiếu đăng ký: Chờ xử lý (mới lập) → Đang đặt cọc (đã xem phòng thành công và chốt phòng) → Hoàn tất (đã đặt cọc thuê thành công) → Hủy (khách không đến xem hoặc không thuê nữa).
+3. Lịch xem phòng: Chờ xem → Đã xem / Thành công → Hủy (khách không đến).
+4. Phiếu đặt cọc: Chờ xử lý → Chờ thanh toán → Chờ duyệt (đối với phương thức Banking) → Đã đặt cọc (trạng thái xử lý xong thanh toán cọc, lưu phương thức thanh toán và minh chứng bill) → Hủy đặt cọc (hệ thống tự động hủy sau 24h) → Hoàn cọc (trạng thái kết thúc sau khi KH đã trả phòng và rời đi).
+5. Hợp đồng: Chờ thanh toán kỳ đầu → Chờ bàn giao → Đang hoạt động → Đã thanh lý.
+6. Phiếu thu/Hóa đơn (chung cho cả kỳ đầu và thường kỳ): Chưa thanh toán → Đã thanh toán → Hủy.
+7. Phiếu trả phòng: Chờ ghi nhận tình trạng tài sản → Đã ghi nhận tình trạng tài sản → Chờ xác nhận bảng đối soát → Khách hàng xác nhận → Đã thanh toán → Đã hoàn thành / Hủy.
+
+II. LUỒNG CHẢY HỆ THỐNG QUA CÁC USECASE (5 NGHIỆP VỤ CHÍNH)
+
+1. NGHIỆP VỤ 1: ĐĂNG KÝ THUÊ PHÒNG
+Luồng chính (Khách xem phòng thành công và đồng ý thuê):
+Đăng nhập vai trò Sale → Chọn tab Lập phiếu đăng ký bên sidebar → Hệ thống mở usecase [Tra cứu phiếu đăng ký] → Sale chọn nút "Lập" → Hệ thống mở usecase [Lập phiếu đăng ký] → Sale điền thông tin khách hàng và các yêu cầu cơ bản → Sale nhấn "Xác nhận" → Hệ thống tạo mới Phiếu đăng ký [Trạng thái: Chờ xử lý] → Hệ thống quay về [Tra cứu phiếu đăng ký].
+Tiếp theo, Sale chọn tab Lịch xem phòng bên sidebar → Hệ thống mở usecase [Tra cứu lịch xem phòng] → Sale chọn nút "Lập" → Hệ thống mở usecase [Lập lịch xem phòng] → Sale nhập Mã phiếu đăng ký đã lập cho KH đó → Hệ thống dựa vào Mã đó, hiện ra 1 số thông tin khách hàng → Hệ thống cung cấp usecase [Tra cứu phòng/giường] để hiển thị danh sách phòng trống → Sale tra cứu và chọn phòng trống phù hợp → Sale nhập ngày giờ hẹn xem → Nhấn "Xác nhận" → Hệ thống tạo Lịch xem phòng [Trạng thái: Chờ xem].
+Đến ngày hẹn, Sale dẫn khách đi xem phòng thực tế → Khách xem xong và đồng ý thuê → Sale quay lại tab Lịch xem phòng → Chọn [Cập nhật lịch xem phòng] → Hệ thống hiển thị radio button “Phòng” / “Giường” → Sale chọn KH chốt thuê “Phòng” hay “Giường” nào và nhập danh sách mã của chúng → Chuyển trạng thái Lịch xem phòng [Trạng thái: Thành công], đồng thời cập nhật Phiếu đăng ký liên quan thành [Trạng thái: Đang đặt cọc] → Cập nhật trạng thái các Phòng/Giường qua [Trạng thái: Đang xử lý] (tránh có ai khác đặt trùng) → Hệ thống chuyển sang Nghiệp vụ 2.
+
+Nhánh rẽ 1 (Khách không đến xem phòng - Luồng hủy):
+Đến hẹn khách không tới → Sale chọn tab Lịch xem phòng → Chọn [Cập nhật lịch xem phòng] → Nhấn nút "Hủy" → Hệ thống cập nhật Lịch xem phòng [Trạng thái: Hủy]. → Cập nhật Phiếu đăng ký [Trạng thái: Hủy] để đóng hồ sơ đăng ký của khách hàng này.
+
+Nhánh rẽ 2 (Khách xem phòng xong nhưng chưa quyết định):
+Xem phòng xong khách chưa đồng ý thuê ngay → Sale chọn tab Lịch xem phòng → Chọn [Cập nhật lịch xem phòng] → Chuyển trạng thái Lịch xem phòng [Trạng thái: Đã xem]. → Trạng thái của Phiếu đăng ký vẫn được giữ nguyên ở [Trạng thái: Chờ xử lý] để Sale tiếp tục lập lịch xem phòng mới lần sau cho khách hàng.
+
+2. NGHIỆP VỤ 2: ĐẶT CỌC & XÁC NHẬN THUÊ
+Luồng chính (Lập phiếu cọc và chuyển Kế toán duyệt trước khi thu tiền):
+Sale đăng nhập → Chọn tab đặt cọc bên sidebar → Hệ thống mở usecase [Tra cứu phiếu đặt cọc] → Nhấn nút "Lập" → Hệ thống mở usecase [Lập phiếu đặt cọc] → Sale nhập Mã phiếu đăng ký (MaPhieuDK) liên quan, hệ thống tự liên kết và lấy thông tin của KH từ Phiếu đăng ký đó, Sale chọn phòng cọc → Nhấn "Xác nhận" → Hệ thống tạo Phiếu đặt cọc ở trạng thái nháp ban đầu là [Trạng thái: Chờ xử lý] (lưu liên kết MaPhieuDK vào Phiếu đặt cọc).
+Kế toán đăng nhập → Chọn usecase [Xử lý tiền cọc] → Hệ thống hiển thị danh sách phiếu cọc ở trạng thái Chờ xử lý hoặc Chờ thanh toán (đề phòng tiền cọc có vấn đề gì cần Kế toán sửa lại trước khi KH thực hiện thanh toán) → Kế toán chọn phiếu cọc của khách → Hệ thống tự động tính toán tiền cọc theo công thức (Tiền cọc = Tiền thuê 2 tháng x Số giường thuê) → Kế toán kiểm tra và nhấn "Xác nhận & Gửi yêu cầu" → Hệ thống cập nhật Phiếu đặt cọc thành [Trạng thái: Chờ thanh toán].
+Sale nhận được thông báo yêu cầu thanh toán cọc đã duyệt từ Kế toán → Sale thông báo mức tiền cọc chính xác và hướng dẫn khách thực hiện thanh toán.
+
+Thanh toán tiền mặt (Đóng trực tiếp cho Sale):
+Khách đóng tiền mặt cho Sale → Sale chọn phiếu cọc tương ứng trong [Tra cứu phiếu đặt cọc] → Chọn usecase [Xử lý thanh toán đặt cọc] → Chọn phương thức "Tiền mặt" → Nhấn "Xác nhận" → Hệ thống cập nhật Phiếu đặt cọc thành [Trạng thái: Đã đặt cọc], đồng thời tự động cập nhật Phiếu đăng ký liên quan thành [Trạng thái: Hoàn tất], và tự động chuyển trạng thái Phòng/Giường thành [Trạng thái: Đã đặt].
+
+Thanh toán chuyển khoản (Banking):
+Khách chuyển khoản ngân hàng và gửi bill → Sale chọn phiếu cọc trong [Tra cứu phiếu đặt cọc] → Chọn usecase [Xử lý thanh toán đặt cọc] → Chọn phương thức "Banking" và tải ảnh bill lên (hệ thống lưu phương thức Banking và minh chứng) → Hệ thống chuyển Phiếu đặt cọc thành [Trạng thái: Chờ duyệt].
+Quản lý đăng nhập → Vào usecase [Xác nhận đặt cọc theo phương thức banking] → Quản lý đối chiếu tài khoản thực tế và chọn phiếu cọc → Nhấn "Xác nhận" → Hệ thống cập nhật Phiếu đặt cọc thành [Trạng thái: Đã đặt cọc], đồng thời tự động cập nhật Phiếu đăng ký liên quan thành [Trạng thái: Hoàn tất], và chuyển trạng thái Phòng/Giường thành [Trạng thái: Đã đặt].
+Nếu Quản lý thấy chưa đúng → Quản lý chọn nút "Từ chối" và nhập lý do từ chối → Hệ thống cập nhật Phiếu đặt cọc thành [Trạng thái: Chờ thanh toán], xóa ảnh minh chứng cũ, lưu phương thức thanh toán cũ về NULL và lưu lý do từ chối vào cột "LyDoTuChoi" để hiển thị thông báo cho Sale biết lý do chỉnh sửa lại.
+
+Quá hạn thanh toán (Hệ thống tự động):
+Hệ thống chạy tác vụ tự động quét (background job) → Nếu quá 24h kể từ lúc lập phiếu cọc mà chưa thanh toán → Hệ thống tự động cập nhật Phiếu đặt cọc thành [Trạng thái: Hủy đặt cọc] (Phiếu đăng ký liên quan giữ nguyên trạng thái [Trạng thái: Chờ xử lý] để khách hàng có thể đăng ký lại hoặc Sale tạo phiếu cọc mới). Phòng/Giường giữ nguyên trạng thái [Trống].
+
+3. NGHIỆP VỤ 3: NHẬN PHÒNG, KÝ THỎA THUẬN THUÊ VÀ BÀN GIAO PHÒNG
+Luồng chính:
+Khách hàng đến nhận phòng → Sale đối chiếu phiếu đặt cọc đã thành công (Phiếu đặt cọc đang ở trạng thái [Trạng thái: Đã đặt cọc]) → Thu thập CCCD và thông tin cư trú khách hàng → Sale lập hợp đồng giấy nháp gửi Quản lý duyệt điều kiện lưu trú thực tế.
+Nhánh rẽ: Quản lý phát hiện thành viên không đáp ứng điều kiện → Gửi lại Sale thương lượng → Nếu khách quyết định dừng thuê và hủy → Sale chọn tab đặt cọc → Chọn [Hủy phiếu đặt cọc] → Cập nhật Phiếu đặt cọc [Trạng thái: Hủy đặt cọc] để chuyển sang quy trình Kế toán đối soát hoàn 80% cọc → Cập nhật trạng thái các Phòng/Giường [Trạng thái: Trống].
+
+Quản lý duyệt thông qua:
+Sale chọn tab hợp đồng bên sidebar → Hệ thống mở usecase [Tra cứu hợp đồng] → Nhấn "Lập" → Hệ thống mở usecase [Lập hợp đồng] → Sale nhập CCCD khách hàng để hệ thống tự động tìm và truy xuất thông tin đặt cọc đã thành công trước đó → Sale nhập thông tin hợp đồng (nếu nhập thuê nhóm phải cho phép nhập các thành viên đi kèm) → Nhấn "Xác nhận" → Hệ thống tạo Hợp đồng [Trạng thái: Chờ thanh toán kỳ đầu]. Khách ký hợp đồng giấy.
+
+Xử lý thanh toán kỳ đầu (Kế toán thực hiện):
+Kế toán đăng nhập → Chọn tab danh sách hợp đồng bên sidebar mở usecase [Tra cứu danh sách hợp đồng].
+Giao diện hiển thị bảng danh sách các hợp đồng ở trạng thái "Chờ thanh toán kỳ đầu" hoặc "Đang hoạt động" 
+Đối với các rows trong table mà hợp đồng của khách đang ở trạng thái "Chờ thanh toán kỳ đầu" nếu Kế toán chọn nút "Thực hiện lập phiếu thu" bên phải cùng của table → Hệ thống mở usecase [Lập phiếu thu] (hệ thống tự phát hiện hợp đồng đang là "Chờ thanh toán kỳ đầu" nên sẽ hiển thị form thu tiền kỳ đầu bao gồm tiền phòng tháng đầu và các phí cố định khởi tạo, không hiển thị ô nhập điện nước) → Kế toán lập xong phiếu thu → Nhấn "Lưu" → Hệ thống hiển thị Popup với 2 nút cho 2 trường hợp:
+
+Trường hợp 3a (Khách đóng tiền trực tiếp tại chỗ):
+Kế toán nhận tiền mặt/banking từ khách → Nhấp chọn nút "Xác nhận thanh toán" ngay tại Popup → Hệ thống cập nhật Phiếu thu [Trạng thái: Đã thanh toán] và tự động cập nhật Hợp đồng [Trạng thái: Chờ bàn giao].
+
+Trường hợp 3b (Khách chưa đóng tiền ngay - Lưu để xử lý sau):
+Kế toán nhấp chọn nút "Lưu" trên Popup → Hệ thống lưu Phiếu thu ở trạng thái [Trạng thái: Chưa thanh toán].
+Khi khách đóng tiền sau đó → Kế toán vào [Tra cứu danh sách hợp đồng] → Chọn hợp đồng → Chọn nút "Kiểm tra lịch sử phiếu thu của hợp đồng" → Hệ thống mở usecase [Kiểm tra lịch sử phiếu thu của hợp đồng] → Kế toán chọn phiếu thu kỳ đầu chưa thanh toán → Chọn usecase [Xác nhận thanh toán phiếu thu] --> Hệ thống cập nhật Phiếu thu [Trạng thái: Đã thanh toán], cập nhật Hợp đồng [Trạng thái: Chờ bàn giao]
+
+Bàn giao phòng:
+Quản lý đăng nhập → Chọn "Biên bản bàn giao" bên sidebar → Hệ thống hiển thị danh sách các hợp đồng đang chờ bàn giao phòng (trạng thái [Chờ bàn giao]) → Quản lý chọn 1 trong các dòng đó và nhấn nút "Lập biên bản" → Hệ thống hiển thị form của use case [Lập biên bản bàn giao] → Quản lý cùng khách hàng đối chiếu, kiểm tra hiện trạng phòng và tài sản → Nhấn "Xác nhận" → Hệ thống tạo Biên bản bàn giao [Trạng thái: Đã hoàn thành], đồng thời tự động cập nhật Phòng/Giường [Trạng thái: Có người ở] và chuyển Hợp đồng [Trạng thái: Đang hoạt động].
+
+Hủy hợp đồng khi đang trong giai đoạn thanh toán kỳ đầu hoặc bàn giao? ⇒ Yêu cầu 1 khi đã suy nghĩ kỹ và xác định ký để lập hợp đồng lên hệ thống và ký trên giấy, bắt buộc phải giữ thuê ít nhất 1 tháng trả tiền kỳ đầu sau đó mới thực hiện lập phiếu Trả phòng!
+
+4. NGHIỆP VỤ THƯỜNG KỲ: LẬP HÓA ĐƠN & THU TIỀN ĐIỆN NƯỚC HÀNG THÁNG (KHÔNG CẦN PHẢI LÀM NẾU KHÔNG CÓ ĐỦ THỜI GIAN)
+Lập hóa đơn hàng tháng (Cuối tháng):
+Kế toán đăng nhập → Chọn tab danh sách hợp đồng bên sidebar mở usecase [Tra cứu danh sách hợp đồng] → Kế toán chọn dòng hợp đồng có trạng thái "Đang hoạt động" → Bấm nút "Thực hiện lập phiếu thu" → Hệ thống mở usecase [Lập phiếu thu] (hệ thống tự phát hiện hợp đồng đang "Đang hoạt động" nên sẽ hiển thị form thu tiền thường kỳ, bao gồm đơn giá phòng cố định từ hợp đồng và hiển thị các ô nhập chỉ số điện mới, nước mới) → Kế toán nhập chỉ số điện nước mới → Nhấn "Xác nhận" → Hệ thống tính tổng tiền và tạo Phiếu thu thường kỳ [Trạng thái: Chưa thanh toán] → Hệ thống tự động quay về trang [Tra cứu danh sách hợp đồng] (không hiển thị popup).
+
+Xác nhận khách đóng tiền (Đầu tháng sau):
+Khi khách đóng tiền → Kế toán đăng nhập → Vào [Tra cứu danh sách hợp đồng] → Chọn nút "Kiểm tra lịch sử phiếu thu của hợp đồng" → Hệ thống mở usecase [Kiểm tra lịch sử phiếu thu của hợp đồng] → Kế toán chọn phiếu thu thường kỳ đang ở trạng thái [Chưa thanh toán] → Chọn usecase [Xác nhận thanh toán phiếu thu] --> Hệ thống cập nhật trạng thái Phiếu thu [Trạng thái: Đã thanh toán].
+
+Xử lý sai sót khi nhập nhầm số điện nước:
+Kế toán vào [Kiểm tra lịch sử phiếu thu của hợp đồng] → Chọn phiếu thu bị sai chỉ số → Chọn usecase [Xóa phiếu thu] → Phiếu thu chuyển sang [Trạng thái: Hủy]. Kế toán quay lại danh sách hợp đồng bấm "Thực hiện lập phiếu thu" để nhập lại chỉ số đúng.
+
+5. NGHIỆP VỤ 4: TRẢ PHÒNG VÀ HOÀN CỌC
+Khởi tạo trả phòng:
+Khách báo trả phòng → Sale đăng nhập → Chọn tab bên sidebar mở usecase [Tra cứu phiếu trả phòng] → Chọn "Lập" → Hệ thống mở usecase [Lập phiếu trả phòng] → Sale nhập CCCD khách hàng → Hệ thống tự động query SQL tìm hợp đồng liên quan đang ở trạng thái "Đang hoạt động" → Sale nhập ngày trả dự kiến và lý do → Nhấn "Xác nhận" → Hệ thống tạo Phiếu trả phòng [Trạng thái: Chờ ghi nhận tình trạng tài sản].
+
+Ghi nhận tài sản khi trả phòng:
+Đến ngày trả phòng, Quản lý kiểm tra phòng → Quản lý đăng nhập → Vào usecase [Tra cứu phiếu trả phòng] → Chọn usecase [Lập phiếu tình trạng tài sản] → Nhập thông tin hư hại → Nhấn "Xác nhận" → Hệ thống tạo Phiếu tình trạng tài sản và tự động cập nhật Phiếu trả phòng [Trạng thái: Đã ghi nhận tình trạng tài sản].
+
+Đối soát tiền cọc (Kế toán thực hiện):
+Kế toán chọn phiếu trả phòng của khách từ danh sách [Tra cứu phiếu trả phòng cần thanh toán] → Chọn usecase [Lập bảng đối soát trả phòng] → Kế toán nhập tỷ lệ hoàn cọc (80% nếu chưa ký HĐ; 50% nếu ký HĐ dưới 6 tháng; 70% nếu ký HĐ trên 6 tháng; 100% nếu hết hạn HĐ) và khấu trừ các chi phí phát sinh (tiền nợ phòng, điện nước chưa đóng, đền bù tài sản...) → Nhấn "Xác nhận" → Hệ thống tạo bảng đối soát và chuyển Phiếu trả phòng sang [Trạng thái: Chờ xác nhận bảng đối soát].
+
+NGHIỆP VỤ 5 (Tách ra từ Nghiệp vụ Trả phòng trong đề):
+Xác nhận đối soát & thanh toán:
+Quản lý gặp khách hàng đối soát → Khách hàng đồng ý → Quản lý vào sidebar mở [Tra cứu phiếu trả phòng] → Chọn usecase [Xác nhận bảng đối soát] (xác nhận Khách hàng xác nhận) → Phiếu trả phòng chuyển sang [Trạng thái: Khách hàng xác nhận].
+Kế toán thực hiện giao dịch tài chính hoàn tiền cọc còn dư hoặc thu thêm → Kế toán vào usecase [Tra cứu phiếu trả phòng cần thanh toán] → Chọn nút xác nhận thanh toán -> Hệ thống thực hiện usecase [Xử lý thanh toán phiếu trả phòng] → Hệ thống cập nhật Phiếu trả phòng thành [Trạng thái: Đã thanh toán].
+
+Thanh lý hợp đồng & Thu hồi phòng:
+Quản lý đăng nhập → Chọn "Biên bản trả phòng" bên sidebar → Hệ thống hiển thị danh sách các phiếu trả phòng đang cần lập biên bản trả phòng (trạng thái [Đã thanh toán]) → Quản lý chọn 1 trong các dòng đó và nhấn nút "Lập biên bản" → Hệ thống mở form của use case [Lập biên bản trả phòng] → Quản lý thu hồi chìa khóa từ khách hàng → Nhấn "Xác nhận" → Hệ thống tạo Biên bản trả phòng, đồng thời tự động cập nhật:
+Trạng thái Phiếu trả phòng → [Trạng thái: Đã hoàn thành].
+Trạng thái Hợp đồng → [Trạng thái: Đã thanh lý].
+Trạng thái các Phiếu cọc → [Trạng thái: Hoàn cọc].
+Trạng thái Phòng/Giường → [Trạng thái: Trống] (sẵn sàng đón khách mới).
+
+Nhánh rẽ (Phòng bị hư hại nặng cần bảo trì):
+Sau khi lập biên bản trả phòng, Quản lý vào sidebar mở [Tra cứu phòng/giường] → Chọn usecase [Cập nhật trạng thái (trống/bảo trì)] → Đổi phòng/giường qua trạng thái Trống
+Nếu đổi trạng thái Phòng/Giường sang [Trạng thái: Bảo trì] (hệ thống yêu cầu nhập lý do và ngày kết thúc trên GUI).
+
+Dừng lại quy trình trả phòng (ko trả nữa):
+Điều kiện thực hiện: Khách hàng thay đổi ý định trước thời điểm ký biên bản trả phòng và thanh lý hợp đồng thực tế.
+Flow xử lý: Đăng nhập vai trò Sale → Vào [Tra cứu phiếu trả phòng] → Chọn phiếu trả phòng tương ứng đang xử lý → Chọn usecase [Cập nhật phiếu trả phòng] → Click chọn nút "Hủy yêu cầu trả phòng" → Hệ thống tự động thực hiện:
+Cập nhật trạng thái Phiếu trả phòng → [Trạng thái: Hủy].
+Phục hồi trạng thái Hợp đồng → Quay về [Trạng thái: Đang hoạt động] (Khách hàng tiếp tục thuê bình thường).
+Trạng thái Phòng/Giường → Giữ nguyên ở [Trạng thái: Có người ở].

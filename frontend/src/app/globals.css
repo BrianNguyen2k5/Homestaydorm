@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Aptos", "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Aptos", "Segoe UI", sans-serif;
+}
+
+button,
+select {
+  border-radius: 0;
+}
+
+.contract-datepicker-popper {
+  z-index: 80;
+}
+
+.contract-datepicker-calendar {
+  border: 1px solid #d6d6d6;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.18);
+  font-family: "Aptos", "Segoe UI", sans-serif;
+}
+
+.contract-datepicker-calendar .react-datepicker__triangle {
+  display: none;
+}
+
+.contract-datepicker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: #ffffff;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.contract-datepicker-title {
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  color: #111827;
+  font-size: 1.05rem;
+  text-transform: lowercase;
+}
+
+.contract-datepicker-nav {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  color: #4b5563;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.contract-datepicker-nav:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+.contract-datepicker-calendar .react-datepicker__header {
+  background: transparent;
+  border-bottom: 0;
+  padding: 0;
+}
+
+.contract-datepicker-calendar .react-datepicker__current-month {
+  display: none;
+}
+
+.contract-datepicker-calendar .react-datepicker__navigation {
+  display: none;
+}
+
+.contract-datepicker-calendar .react-datepicker__day-name {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.contract-datepicker-calendar .react-datepicker__day {
+  border-radius: 10px;
+  margin: 0.18rem;
+}
+
+.contract-datepicker-calendar .react-datepicker__day:hover {
+  background: #f3f4f6;
+}
+
+.contract-datepicker-calendar .react-datepicker__day--selected,
+.contract-datepicker-calendar .react-datepicker__day--keyboard-selected {
+  background: #2563eb;
+  color: #fff;
+}
+
+.contract-datepicker-calendar .react-datepicker__day--outside-month {
+  color: #c7c7c7;
+}
+
+.react-datepicker-wrapper {
+  width: 100%;
+}
