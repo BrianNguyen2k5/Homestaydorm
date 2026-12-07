@@ -1,5 +1,5 @@
-import { ContractRoute } from "@/features/contracts/components/ContractRoute";
+import { redirect } from "next/navigation";
 
 export default function ContractsIndexPage() {
-  return <ContractRoute />;
+  redirect("/operations");
 }

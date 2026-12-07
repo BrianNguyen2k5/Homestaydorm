@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { login } from "../api";
-import { saveSession } from "../auth-storage";
+import { roleToContractRole, saveSession } from "../auth-storage";
+import { getWorkspaceEntry } from "@/features/contracts/routes";
 import type { AuthPayload } from "../types";
 
 const demoAccounts = [
@@ -52,8 +53,14 @@ export function AuthForm() {
 
     try {
       const session = await login(payload);
+      const role = roleToContractRole(session.user.role);
+      if (!role) {
+        setError("Tài khoản này không có quyền vào khu vực nghiệp vụ.");
+        return;
+      }
       saveSession(session);
-      router.replace("/contracts");
+      const next = new URLSearchParams(window.location.search).get("next");
+      router.replace(getWorkspaceEntry(role, next));
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -75,12 +82,11 @@ export function AuthForm() {
   return (
     <main className="min-h-screen bg-gray-100 flex items-center justify-center p-4 md:p-8 text-[#172018]">
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[600px]">
-        
         {/* Left Side: Info, Demo Accounts & Routing Principle (Aesthetic Gradient Panel) */}
         <section className="lg:col-span-5 bg-gradient-to-br from-[#172018] to-[#2e4a31] text-white p-8 flex flex-col justify-between space-y-8 relative overflow-hidden">
           {/* Background glow decorator */}
           <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl -mr-20 -mt-20" />
-          
+
           <div>
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
@@ -92,7 +98,8 @@ export function AuthForm() {
               Hệ thống Quản lý Lưu trú
             </h2>
             <p className="mt-3 text-sm text-emerald-100/70 leading-relaxed">
-              Chào mừng bạn đến với hệ thống Homestay Dorm. Giao diện tự động phân quyền nghiệp vụ dựa trên tài khoản của bạn.
+              Chào mừng bạn đến với hệ thống Homestay Dorm. Giao diện tự động
+              phân quyền nghiệp vụ dựa trên tài khoản của bạn.
             </p>
           </div>
 
@@ -131,8 +138,6 @@ export function AuthForm() {
               ))}
             </div>
           </div>
-
-
         </section>
 
         {/* Right Side: Form (Login) */}
@@ -149,7 +154,9 @@ export function AuthForm() {
 
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[#172018] uppercase tracking-wider">Email</label>
+                <label className="text-xs font-bold text-[#172018] uppercase tracking-wider">
+                  Email
+                </label>
                 <input
                   type="email"
                   required
@@ -161,7 +168,9 @@ export function AuthForm() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-bold text-[#172018] uppercase tracking-wider">Mật khẩu</label>
+                <label className="text-xs font-bold text-[#172018] uppercase tracking-wider">
+                  Mật khẩu
+                </label>
                 <input
                   type="password"
                   required
@@ -188,7 +197,6 @@ export function AuthForm() {
             </form>
           </div>
         </section>
-
       </div>
     </main>
   );

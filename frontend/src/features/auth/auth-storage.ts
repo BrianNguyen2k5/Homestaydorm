@@ -6,13 +6,15 @@ const STORAGE_KEY = "homestay_dorm_auth";
 export function getStoredSession(): AuthSession | null {
   if (typeof window === "undefined") return null;
 
-  const raw = window.localStorage.getItem(STORAGE_KEY);
-  if (!raw) return null;
-
   try {
-    return JSON.parse(raw) as AuthSession;
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const session = raw
+      ? (JSON.parse(raw) as Partial<AuthSession> | null)
+      : null;
+    return typeof session?.accessToken === "string" && session.accessToken
+      ? (session as AuthSession)
+      : null;
   } catch {
-    window.localStorage.removeItem(STORAGE_KEY);
     return null;
   }
 }
@@ -22,14 +24,19 @@ export function saveSession(session: AuthSession) {
 }
 
 export function clearSession() {
-  window.localStorage.removeItem(STORAGE_KEY);
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage can be unavailable in a restricted browser context.
+  }
 }
 
-export function roleToContractRole(role: AuthRole): Role {
+export function roleToContractRole(role: AuthRole): Role | null {
+  if (role === "sale") return "Sale";
   if (role === "accounting") return "Kế toán";
   if (role === "management") return "Quản lý";
   if (role === "staff") return "Quản trị hệ thống";
-  return "Sale";
+  return null;
 }
 
 export function roleTitle(role: AuthRole) {
