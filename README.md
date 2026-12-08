@@ -13,24 +13,30 @@
 
 ## Chạy trên máy cá nhân
 
-Yêu cầu Node.js 22, npm, Docker Compose v2 và một dự án Supabase để cấu hình Storage.
+Cần Git để clone, Node.js 22 kèm npm và một dự án Supabase để lưu minh chứng thanh toán. Cài Docker Compose v2 nếu chọn chạy PostgreSQL trên máy.
 
 ### 1. Clone và cài thư viện
 
 ```bash
-git clone https://github.com/BrianNguyen2k5/Homestaydorm.git
-cd Homestaydorm
+git clone https://github.com/BrianNguyen2k5/Homestaydorm.git HomestayDorm
+cd HomestayDorm
 npm --prefix backend ci
 npm --prefix frontend ci
 ```
 
-### 2. Khởi động PostgreSQL
+### 2. Chọn PostgreSQL và cấu hình backend
+
+Tạo `backend/.env.local` từ [backend/.env.example](backend/.env.example) nếu chưa có. Đặt `DATABASE_URL` theo một trong hai cách dưới đây.
+
+#### PostgreSQL trên máy qua Docker
+
+Giữ `DATABASE_URL` mẫu để backend kết nối tới `localhost:5433`.
 
 ```bash
 docker compose up -d --wait postgres
 ```
 
-PostgreSQL lắng nghe ở cổng `5433`. Khi tạo volume lần đầu, container chạy các tệp trong [database/migration](database/migration/) theo số thứ tự. Tệp `002_data_seeding.sql` nạp dữ liệu demo và xóa dữ liệu nghiệp vụ hiện có trước khi nạp lại.
+Khi tạo volume lần đầu, PostgreSQL chạy các tệp trong [database/migration](database/migration/) theo số thứ tự. Tệp `002_data_seeding.sql` xóa dữ liệu nghiệp vụ trước khi nạp lại dữ liệu demo, nên chỉ chạy tệp này trên cơ sở dữ liệu dành cho demo.
 
 Nếu volume đã có dữ liệu từ bản trước, chạy riêng bản cập nhật phiếu cọc sau khi PostgreSQL khởi động.
 
@@ -38,13 +44,15 @@ Nếu volume đã có dữ liệu từ bản trước, chạy riêng bản cập
 docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U homestay -d homestay_dorm -f /docker-entrypoint-initdb.d/003_deposit_rejection_reason.sql
 ```
 
-### 3. Cấu hình API và lưu trữ
+#### PostgreSQL trên Supabase
 
-Sao chép [backend/.env.example](backend/.env.example) thành `backend/.env.local`. Giữ `DATABASE_URL` mẫu nếu dùng PostgreSQL từ Docker Compose. Điền URL và khóa Supabase của dự án riêng, đồng thời đặt `AUTH_TOKEN_SECRET` cho phiên đăng nhập.
+Trong Dashboard Supabase, mở **Connect** và lấy chuỗi kết nối PostgreSQL cho `DATABASE_URL`. Chọn **Session pooler** nếu mạng chỉ hỗ trợ IPv4. Với database mới dành cho demo, chạy lần lượt `001_schema.sql`, `002_data_seeding.sql` và `003_deposit_rejection_reason.sql` trong SQL Editor. Với database đã có dữ liệu, áp dụng riêng `003_deposit_rejection_reason.sql` nếu chưa cập nhật. [Hướng dẫn kết nối PostgreSQL của Supabase](https://supabase.com/docs/guides/database/connecting-to-postgres)
 
-NestJS cần `SUPABASE_URL` và `SUPABASE_KEY` để khởi động. Để thử tải minh chứng thanh toán, tạo hai bucket `minh_chung_thanh_toan` và `banking_bills`. Ứng dụng tải tệp bằng khóa backend và trả về URL công khai. Cấu hình quyền upload cho khóa đã chọn và dùng tệp mẫu khi thử.
+### 3. Cấu hình lưu trữ và đăng nhập
 
-Nếu đổi địa chỉ API, đặt `NEXT_PUBLIC_API_BASE_URL` trong `frontend/.env.local`. Khi đổi địa chỉ frontend, cập nhật `FRONTEND_ORIGIN` ở backend cho khớp.
+Đặt `SUPABASE_URL`, `SUPABASE_KEY` và `AUTH_TOKEN_SECRET` trong `backend/.env.local`. Backend dùng hai biến Supabase để kết nối Storage dù PostgreSQL chạy ở Docker hay Supabase. Bucket minh chứng chính là `minh_chung_thanh_toan`. Xem [cách thiết lập bucket và quyền upload](backend/README.md#supabase-storage).
+
+Frontend mặc định gọi API tại `http://localhost:3001`. Nếu đổi địa chỉ API hoặc frontend, xem [cấu hình địa chỉ và CORS](frontend/README.md#chạy-frontend).
 
 ### 4. Chạy ứng dụng
 
@@ -55,7 +63,7 @@ npm --prefix backend run start:dev
 npm --prefix frontend run dev
 ```
 
-Mở [trang đăng nhập](http://localhost:3006/login). Có thể kiểm tra API tại [localhost:3001](http://localhost:3001). Cả bốn tài khoản trong dữ liệu demo dùng mật khẩu `123`. Khi thử chức năng tra cứu khách, nhập số điện thoại mẫu `0000000001` hoặc CCCD mẫu `000000000001`.
+Mở [trang đăng nhập](http://localhost:3006/login) hoặc kiểm tra API tại [localhost:3001](http://localhost:3001). Sau khi nạp dữ liệu demo, cả bốn tài khoản dưới đây dùng mật khẩu `123`. Khi thử chức năng tra cứu khách, nhập số điện thoại mẫu `0000000001` hoặc CCCD mẫu `000000000001`.
 
 | Vai trò | Email demo |
 | --- | --- |
@@ -76,16 +84,7 @@ flowchart LR
     SERVICE --> STORAGE["Supabase Storage"]
 ```
 
-Mỗi tệp `.drawio.xml` trong [thư mục sơ đồ](3-layer-and-sequence-diagram/) gồm hai trang. Sơ đồ ba lớp thể hiện cách phân chia trách nhiệm của giao diện, xử lý nghiệp vụ và truy cập dữ liệu. Sơ đồ tuần tự mô tả thứ tự tương tác giữa các thành phần khi thực hiện một ca sử dụng. Mở tệp bằng diagrams.net để xem cả hai trang.
-
-| Thư mục | Ca sử dụng tiêu biểu |
-| --- | --- |
-| [Sale](3-layer-and-sequence-diagram/Sale/) | Đăng ký, lịch xem phòng, đặt cọc, lập hợp đồng |
-| [KeToan](3-layer-and-sequence-diagram/KeToan/) | Tính tiền cọc, lập phiếu thu, đối soát trả phòng |
-| [Quanly](3-layer-and-sequence-diagram/Quanly/) | Bàn giao, kiểm tra tài sản, xác nhận đối soát |
-| [QuanTri](3-layer-and-sequence-diagram/QuanTri/) | Quản trị người dùng, phòng, giường, dịch vụ và tài sản |
-
-Xem thêm [danh mục ca sử dụng theo vai trò](3-layer-and-sequence-diagram/DanhSach_UseCase_Theo_VaiTro.txt) và [tài liệu nghiệp vụ đồ án](Prompt/PROJECT_INFO.md).
+Xem thêm [tài liệu nghiệp vụ đồ án](Prompt/PROJECT_INFO.md) và [thứ tự xử lý các quy trình](Prompt/PROJECT_FLOW.txt).
 
 ## Cấu trúc thư mục
 
@@ -105,7 +104,6 @@ Xem thêm [danh mục ca sử dụng theo vai trò](3-layer-and-sequence-diagram
 ├── database/
 │   ├── migration/                  # Schema PostgreSQL và dữ liệu demo
 │   └── UpdateDatabase.md           # Ghi chú cập nhật cơ sở dữ liệu
-├── 3-layer-and-sequence-diagram/    # Sơ đồ draw.io theo vai trò
 ├── Prompt/                         # Đặc tả nghiệp vụ và tài liệu thiết kế
 └── docker-compose.yml              # PostgreSQL cho môi trường phát triển
 ```
@@ -113,8 +111,11 @@ Xem thêm [danh mục ca sử dụng theo vai trò](3-layer-and-sequence-diagram
 ## Kiểm tra và build
 
 ```bash
-npm --prefix backend test
+npm --prefix backend test -- --runInBand
+npm --prefix backend run test:e2e -- --runInBand
 npm --prefix backend run build
 npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
+
+Xem thêm [README backend](backend/README.md) và [README frontend](frontend/README.md).
